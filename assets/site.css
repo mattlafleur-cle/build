@@ -298,10 +298,10 @@ section[id]{scroll-margin-top:100px}
 .loopcta .row{display:flex;gap:12px;flex-wrap:wrap}
 
 /* ---------- footer ---------- */
-.foot{background:var(--black);padding-top:clamp(56px,8vw,90px);padding-bottom:40px}
+.foot{background:var(--black);padding-top:48px;padding-bottom:40px}
 .foot .big{text-align:center;font-weight:300;font-size:clamp(40px,8vw,102px);line-height:1;letter-spacing:.06em;text-transform:uppercase;margin:0 0 clamp(44px,6vw,72px)}
 .foot .big em{font-style:normal;color:var(--gold)}
-.fcols{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:34px;padding-top:40px;border-top:1px solid var(--hair)}
+.fcols{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:34px}
 .fcol h4{margin:0 0 14px;font-weight:800;font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
 .fcol a,.fcol p{display:block;font-size:14px;line-height:2.05;color:rgba(255,255,255,.64);margin:0}
 .fcol a:hover{color:#fff}
