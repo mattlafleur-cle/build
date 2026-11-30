@@ -671,11 +671,207 @@ def holiday_page(ev, nav, foot):
 '''
 
 
+# BUILD Happy Hours (Matt, 2026-11-30). Free; registration encouraged. Add a RegFox URL to a date's
+# "rsvp" when it exists; until then the page and homepage card say registration opens soon.
+HIHO = {
+    "name": "HiHo Brewing Co.",
+    "street": "1707 Front Street",
+    "city": "Cuyahoga Falls",
+    "zip": "44221",
+}
+
+HAPPY = {
+    "slug": "cuyahoga-falls-happy-hour",
+    "title": "Cuyahoga Falls Business Happy Hour | BUILD",
+    "desc": "BUILD Happy Hours for Northeast Ohio business owners and leaders at HiHo Brewing Co. on Front Street in Cuyahoga Falls. Wednesdays, 4:00 to 6:00 PM. Free to attend.",
+    "venue": HIHO,
+    "start": (16, 0),
+    "end": (18, 0),
+    "dates": [
+        {"date": "2027-01-20", "rsvp": None},
+        {"date": "2027-02-03", "rsvp": None},
+        {"date": "2027-03-03", "rsvp": None},
+        {"date": "2027-04-07", "rsvp": None},
+    ],
+    "lat": 41.1339, "lon": -81.4846,
+}
+
+
+def long_date(d):
+    return f"{d.strftime('%A, %B')} {d.day}, {d.year}"
+
+
+def happy_page(ev, nav, foot, rooms):
+    v = ev["venue"]
+    url = f'{SITE}/{ev["slug"]}/'
+    days = [(dt.date.fromisoformat(x["date"]), x["rsvp"]) for x in ev["dates"]]
+    sh, sm = ev["start"]; eh, em = ev["end"]
+    events = [{
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": "BUILD Happy Hour Cuyahoga Falls",
+        "description": ev["desc"],
+        "startDate": dt.datetime(d.year, d.month, d.day, sh, sm, tzinfo=TZ).isoformat(),
+        "endDate": dt.datetime(d.year, d.month, d.day, eh, em, tzinfo=TZ).isoformat(),
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "isAccessibleForFree": True,
+        "location": place(v),
+        "image": [f"{SITE}/assets/happy-hour.jpg"],
+        "organizer": ORG,
+        "url": url,
+    } for d, _ in days]
+    crumbs = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "BUILD", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Locations", "item": SITE + "/#locations"},
+            {"@type": "ListItem", "position": 3, "name": "Cuyahoga Falls Happy Hour", "item": url},
+        ],
+    }
+    ld = "\n".join(f'<script type="application/ld+json">{json.dumps(x)}</script>' for x in [*events, crumbs])
+    t, dsc = html.escape(ev["title"]), html.escape(ev["desc"])
+    li = "".join(
+        f'<li data-until="{d.isoformat()}">{long_date(d)}'
+        + (f' · <a href="{html.escape(r)}" style="color:var(--gold)">RSVP</a>' if r else "")
+        + "</li>"
+        for d, r in days)
+    rsvp_btns = "".join(
+        f'<a class="btn" href="{html.escape(r)}" data-until="{d.isoformat()}" target="_blank" rel="noopener">RSVP for {d.strftime("%b")} {d.day}</a>'
+        for d, r in days if r)
+    others = "".join(f"""
+      <a href="/{o["slug"]}/">
+        <span class="label">{o["kind"]}</span>
+        <h3>{o["city"]}</h3>
+        <p>{o["when"]} · <span class="nowrap">{o["time"]}</span><br>{o["venue"]["name"]}</p>
+      </a>""" for o in rooms)
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t}</title>
+<meta name="description" content="{dsc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{dsc}">
+<meta property="og:image" content="{SITE}/assets/happy-hour.jpg">
+<meta property="og:url" content="{url}">
+<meta name="theme-color" content="#231F20">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+{ld}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+{nav}
+
+<header class="roomhero">
+  <div class="wrap">
+    <div>
+      <p class="crumbs"><a href="/">BUILD</a> &rsaquo; <a href="/#locations">Locations</a> &rsaquo; Cuyahoga Falls Happy Hour</p>
+      <p class="eyebrow">BUILD Happy Hour · Cuyahoga Falls, Ohio</p>
+      <h1>Cuyahoga Falls Business Happy Hour</h1>
+      <p class="lead">Pure networking after work with Northeast Ohio business owners and leaders, at HiHo Brewing Co. on Front Street. Free to attend. Registration is encouraged so we know to expect you.</p>
+      <div class="cta">
+        <span class="rsvps hh">{rsvp_btns}</span>
+        <span class="btn soon hhsoon" aria-disabled="true">Registration opens soon</span>
+        <a class="btn ghost" href="{html.escape(maps_link(v))}">Get directions</a>
+      </div>
+    </div>
+    <img class="rphoto" src="/assets/happy-hour.jpg" alt="Business owners at a BUILD happy hour" width="800" height="600">
+  </div>
+</header>
+
+<main id="main">
+
+<section class="sec" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="facts">
+      <div class="fact">
+        <span class="label">When</span>
+        <p>Wednesdays</p>
+        <p class="sub">4:00 to 6:00 PM</p>
+      </div>
+      <div class="fact">
+        <span class="label">Where</span>
+        <p>{v["name"]}</p>
+        <p class="sub">{address_line(v)}</p>
+      </div>
+      <div class="fact">
+        <span class="label">Dates</span>
+        <ul class="nextdates" id="hhDates">{li}</ul>
+      </div>
+      <div class="fact">
+        <span class="label">Cost</span>
+        <p>Free</p>
+        <p class="sub">Registration encouraged. Online registration opens soon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="background:var(--ink-2)">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Who it's for</p>
+      <h2 class="h2">Business owners and leaders.</h2>
+      <p>No membership needed. Come straight from work, meet other owners from across the region, and bring a fellow owner with you.</p>
+    </div>
+    <ul class="ticks">
+      <li>Free to attend</li>
+      <li>Wednesdays, 4:00 to 6:00 PM</li>
+      <li>HiHo Brewing Co., 1707 Front Street, Cuyahoga Falls</li>
+      <li>Registration encouraged</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">BUILD rooms</p>
+    <h2 class="h2">Want a seat at the table too?</h2>
+    <div class="morerooms">{others}
+      <a href="/#locations">
+        <span class="label">More</span>
+        <h3>All locations</h3>
+        <p>See every room, including the ones coming soon.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+{foot}
+
+<script>
+(function(){{
+  var d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  document.querySelectorAll('[data-until]').forEach(function(a){{ if(a.getAttribute('data-until') < today) a.remove(); }});
+  var ul = document.getElementById('hhDates');
+  if (ul && !ul.querySelector('li')) ul.innerHTML = '<li>New dates coming soon.</li>';
+  var box = document.querySelector('.rsvps.hh'), soon = document.querySelector('.hhsoon');
+  if (box && box.querySelector('a') && soon) soon.remove();
+}})();
+</script>
+</body>
+</html>
+'''
+
+
 def sitemap():
     today = dt.date.today().isoformat()
     urls = [SITE + "/"] + [f'{SITE}/{r["slug"]}/' for r in ROOMS]
     if HOLIDAY["until"] >= today:
         urls.append(f'{SITE}/{HOLIDAY["slug"]}/')
+    if HAPPY["dates"][-1]["date"] >= today:
+        urls.append(f'{SITE}/{HAPPY["slug"]}/')
     body = "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
@@ -696,6 +892,10 @@ def main():
     (hp / "index.html").write_text(holiday_page(HOLIDAY, nav, foot))
     (hp / "build-holiday-party-2026-12-17.ics").write_text(ics(HOLIDAY, f'{SITE}/{HOLIDAY["slug"]}/'), newline="")
     print("wrote", (hp / "index.html").relative_to(ROOT))
+    hh = ROOT / HAPPY["slug"]
+    hh.mkdir(exist_ok=True)
+    (hh / "index.html").write_text(happy_page(HAPPY, nav, foot, ROOMS))
+    print("wrote", (hh / "index.html").relative_to(ROOT))
     (ROOT / "sitemap.xml").write_text(sitemap())
     print("wrote sitemap.xml")
 

@@ -479,3 +479,4 @@ section[id]{scroll-margin-top:100px}
   .notice .nfull{display:none}
   .notice .ntitle{font-size:12px}
 }
+.rsvps.hh:empty{display:none}
