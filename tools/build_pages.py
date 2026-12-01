@@ -242,9 +242,9 @@ def room_page(room, nav, foot, others):
         f'<p class="datenote" style="color:var(--gold)">No meeting on {d.strftime("%A, %B")} {d.day}, {d.year}.</p>\n    '
         for d in upcoming_skips)
     rsvp_html = "\n        ".join(
-        f'<a class="btn" href="{html.escape(u)}" data-until="{until}">{html.escape(label)}</a>'
+        f'<a class="btn" href="{html.escape(u)}" data-until="{until}" target="_blank" rel="noopener">{html.escape(label)}</a>'
         for label, u, until in room.get("rsvps", [])
-    ) or f'<a class="btn" href="{EVENTBRITE}">RSVP on Eventbrite</a>'
+    ) or f'<a class="btn" href="{EVENTBRITE}" target="_blank" rel="noopener">RSVP on Eventbrite</a>'
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -399,7 +399,7 @@ def room_page(room, nav, foot, others):
 (function(){{
   var d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   document.querySelectorAll('[data-until]').forEach(function(a){{ if(a.getAttribute('data-until') < today) a.remove(); }});
-  document.querySelectorAll('.rsvps').forEach(function(box){{ if(!box.querySelector('a')) box.innerHTML = '<a class="btn" href="https://www.eventbrite.com/o/120744060089">RSVP on Eventbrite</a>'; }});
+  document.querySelectorAll('.rsvps').forEach(function(box){{ if(!box.querySelector('a')) box.innerHTML = '<a class="btn" href="https://www.eventbrite.com/o/120744060089" target="_blank" rel="noopener">RSVP on Eventbrite</a>'; }});
 }})();
 (function(){{
   var ul = document.getElementById('nextDates');

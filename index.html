@@ -431,7 +431,7 @@
         <p class="locaddr">250 W Market St, Akron, OH 44303</p>
         <p class="loctime">First Tuesday of the month · <span class="nowrap">8:00 to 9:30 AM</span></p>
         <div class="rsvps">
-          <a class="btn" href="https://buildowners.regfox.com/build-breakfast-akron" data-until="2027-01-05">RSVP for Jan 5</a>
+          <a class="btn" href="https://buildowners.regfox.com/build-breakfast-akron" data-until="2027-01-05" target="_blank" rel="noopener">RSVP for Jan 5</a>
         </div>
         <a class="more" href="/akron-breakfast/">Room details &rarr;</a>
       </div>
@@ -443,7 +443,7 @@
         <p class="locaddr">4807 Rockside Rd, Ste 400, Independence, OH 44131</p>
         <p class="loctime">Third Tuesday of the month · <span class="nowrap">8:00 to 9:30 AM</span></p>
         <div class="rsvps">
-          <a class="btn" href="https://buildowners.regfox.com/build-breakfast-independence" data-until="2027-01-19">RSVP for Jan 19</a>
+          <a class="btn" href="https://buildowners.regfox.com/build-breakfast-independence" data-until="2027-01-19" target="_blank" rel="noopener">RSVP for Jan 19</a>
         </div>
         <a class="more" href="/independence-breakfast/">Room details &rarr;</a>
       </div>
@@ -455,7 +455,7 @@
         <p class="locaddr">250 W Market St, Akron, OH 44303</p>
         <p class="loctime">Third Tuesday of the month · <span class="nowrap">11:30 AM to 1:00 PM</span></p>
         <div class="rsvps">
-          <a class="btn" href="https://buildowners.regfox.com/build-akron-lunch" data-until="2027-01-19">RSVP for Jan 19</a>
+          <a class="btn" href="https://buildowners.regfox.com/build-akron-lunch" data-until="2027-01-19" target="_blank" rel="noopener">RSVP for Jan 19</a>
         </div>
         <a class="more" href="/akron-lunch/">Room details &rarr;</a>
       </div>
@@ -848,7 +848,7 @@
 (function(){
   var d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   document.querySelectorAll('[data-until]').forEach(function(a){ if(a.getAttribute('data-until') < today) a.remove(); });
-  document.querySelectorAll('.rsvps').forEach(function(box){ if(!box.querySelector('a')) box.innerHTML = '<a class="btn" href="https://www.eventbrite.com/o/120744060089">RSVP on Eventbrite</a>'; });
+  document.querySelectorAll('.rsvps').forEach(function(box){ if(!box.querySelector('a')) box.innerHTML = '<a class="btn" href="https://www.eventbrite.com/o/120744060089" target="_blank" rel="noopener">RSVP on Eventbrite</a>'; });
 })();
 (function(){
   var form = document.getElementById('zipForm');

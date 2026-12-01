@@ -31,7 +31,7 @@ BUILD (Business United In Leadership Development): monthly peer rooms for Northe
 ## Room pages
 
 - Never edit the room pages' `index.html` by hand. Edit `ROOMS` in `tools/build_pages.py`, then run `python3 tools/build_pages.py`.
-- Each room has `rsvps` (label, URL, last day shown) and `skip` (cancelled dates). Every room runs 90 minutes. End times are calculated from the start time.
+- Each room has `rsvps` (label, URL, last day shown) and `skip` (cancelled dates). Every RSVP or registration button opens in a new tab (`target="_blank" rel="noopener"`). Every room runs 90 minutes. End times are calculated from the start time.
 - Rerunning the generator also refreshes the event dates and the sitemap. If a task is narrow, do not commit unrelated date changes with it.
 - After a change to a room's day, time, venue, or RSVP link, update the matching homepage location card in `index.html` too.
 
