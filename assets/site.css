@@ -179,6 +179,7 @@ section[id]{scroll-margin-top:100px}
 .loc .locaddr{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.52)}
 .loc .loctime{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
 .loc .btn{margin-top:auto;align-self:flex-start}
+.loc .locaddr + .btn{margin-top:18px}
 .loc .loctime + .btn,.loc .loctime + span.btn{margin-top:18px}
 .loc.soon p{margin:0;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.52)}
 .loc.loc-match{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
