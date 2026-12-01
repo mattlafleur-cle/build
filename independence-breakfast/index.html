@@ -78,7 +78,7 @@
       </div>
       <div class="fact">
         <span class="label">Next dates</span>
-        <ul class="nextdates" id="nextDates" data-nth="3" data-weekday="1" data-skip="2026-12-15"><li>Tuesday, January 19, 2027</li><li>Tuesday, February 16, 2027</li><li>Tuesday, March 16, 2027</li></ul>
+        <ul class="nextdates" id="nextDates" data-nth="3" data-weekday="1" data-skip="2026-12-15" data-end-min="570"><li>Tuesday, January 19, 2027</li><li>Tuesday, February 16, 2027</li><li>Tuesday, March 16, 2027</li></ul>
       </div>
       <div class="fact">
         <span class="label">Who it's for</span>
@@ -238,6 +238,8 @@
   var skip = (ul.getAttribute('data-skip') || '').split(' ');
   var iso = function(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
   var jsDay = (wd + 1) % 7;
+  var endMin = +(ul.getAttribute('data-end-min') || 0);
+  var clock = new Date();
   var now = new Date(); now.setHours(0,0,0,0);
   var out = [], y = now.getFullYear(), m = now.getMonth();
   while(out.length < 3){
@@ -246,7 +248,8 @@
       if(d.getDay() === jsDay && ++count === nth) break;
       d.setDate(d.getDate() + 1);
     }
-    if(d >= now && skip.indexOf(iso(d)) < 0) out.push(d);
+    var ended = new Date(d.getTime() + endMin * 60000) <= clock;
+    if(d >= now && !ended && skip.indexOf(iso(d)) < 0) out.push(d);
     if(++m > 11){ m = 0; y++; }
   }
   ul.innerHTML = out.map(function(d){

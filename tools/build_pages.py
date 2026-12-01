@@ -55,7 +55,6 @@ ROOMS = [
         # Dated registration links: (label, url, last day to show). Each button hides itself after its
         # date. Rooms without any link to the Eventbrite organizer page.
         "rsvps": [
-            ("RSVP for Dec 1", "https://www.eventbrite.com/e/build-breakfast-akron-tickets-1980485761225", "2026-12-01"),
             ("RSVP for Jan 5", "https://buildowners.regfox.com/build-breakfast-akron", "2027-01-05"),
         ],
         "kind": "Breakfast",
@@ -135,8 +134,10 @@ def upcoming(room, start, months):
     out, y, m = [], start.year, start.month
     while len(out) < months:
         d = nth_weekday(y, m, room["nth"], room["weekday"])
-        if d >= start and d.isoformat() not in room.get("skip", []):
-            out.append(dt.datetime(d.year, d.month, d.day, room["hour"], room["minute"], tzinfo=TZ))
+        when = dt.datetime(d.year, d.month, d.day, room["hour"], room["minute"], tzinfo=TZ)
+        # A date drops off once that day's meeting has ended.
+        if d >= start and when + DURATION > dt.datetime.now(TZ) and d.isoformat() not in room.get("skip", []):
+            out.append(when)
         m += 1
         if m > 12:
             y, m = y + 1, 1
@@ -303,7 +304,7 @@ def room_page(room, nav, foot, others):
       </div>
       <div class="fact">
         <span class="label">Next dates</span>
-        <ul class="nextdates" id="nextDates" data-nth="{room["nth"]}" data-weekday="{room["weekday"]}" data-skip="{" ".join(room.get("skip", []))}">{static_dates}</ul>
+        <ul class="nextdates" id="nextDates" data-nth="{room["nth"]}" data-weekday="{room["weekday"]}" data-skip="{" ".join(room.get("skip", []))}" data-end-min="{room["hour"] * 60 + room["minute"] + int(DURATION.total_seconds() // 60)}">{static_dates}</ul>
       </div>
       <div class="fact">
         <span class="label">Who it's for</span>
@@ -407,6 +408,8 @@ def room_page(room, nav, foot, others):
   var skip = (ul.getAttribute('data-skip') || '').split(' ');
   var iso = function(d){{ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }};
   var jsDay = (wd + 1) % 7;
+  var endMin = +(ul.getAttribute('data-end-min') || 0);
+  var clock = new Date();
   var now = new Date(); now.setHours(0,0,0,0);
   var out = [], y = now.getFullYear(), m = now.getMonth();
   while(out.length < 3){{
@@ -415,7 +418,8 @@ def room_page(room, nav, foot, others):
       if(d.getDay() === jsDay && ++count === nth) break;
       d.setDate(d.getDate() + 1);
     }}
-    if(d >= now && skip.indexOf(iso(d)) < 0) out.push(d);
+    var ended = new Date(d.getTime() + endMin * 60000) <= clock;
+    if(d >= now && !ended && skip.indexOf(iso(d)) < 0) out.push(d);
     if(++m > 11){{ m = 0; y++; }}
   }}
   ul.innerHTML = out.map(function(d){{
